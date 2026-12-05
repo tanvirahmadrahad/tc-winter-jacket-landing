@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T&amp;C Admin — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --navy: #1b365d;
+      --accent: #c85a32;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px; background: var(--sidebar); color: #fff; padding: 24px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .sb-brand { background: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 28px; text-align: center; }
+    .sb-brand img { height: 34px; object-fit: contain; }
+    .sb-nav { display: flex; flex-direction: column; gap: 6px; }
+    .sb-link {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px;
+      color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .sb-link:hover, .sb-link.active { background: var(--sidebar-hover); color: #fff; }
+    .sb-link.active { border-left: 3px solid var(--accent); }
+    .sb-footer { border-top: 1px solid #1e293b; padding-top: 16px; }
+    .sb-store { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .header {
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .header h1 { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .search-box {
+      padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; width: 260px; font-size: 14px; font-family: inherit;
+    }
+    .btn { padding: 9px 16px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; transition: 0.15s; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: #132847; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-ghost { background: #f1f5f9; color: var(--text); }
+
+    .content { padding: 24px 28px; flex: 1; }
+
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .kpi-lbl { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .ic-blue { background: #eff6ff; color: #2563eb; }
+    .ic-amber { background: #fffbeb; color: #d97706; }
+    .ic-green { background: #f0fdf4; color: #16a34a; }
+    .ic-purple { background: #faf5ff; color: #9333ea; }
+
+    /* Filter Pills */
+    .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .f-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .f-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Table */
+    .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+    tr:hover td { background: #f8fafc; }
+
+    .cust-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: #e2e8f0; color: var(--navy);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .st-Pending { background: #fef3c7; color: #b45309; }
+    .st-Confirmed { background: #dbeafe; color: #1d4ed8; }
+    .st-Shipped { background: #f3e8ff; color: #7e22ce; }
+    .st-Delivered { background: #dcfce7; color: #15803d; }
+    .st-Cancelled { background: #fee2e2; color: #b91c1c; }
+
+    .status-sel { padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700; background: #fff; }
+    .act-btns { display: flex; gap: 6px; }
+
+    /* Products Grid */
+    .prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .prod-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .prod-card img { width: 100%; height: 220px; object-fit: contain; background: #f8fafc; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .prod-card h3 { font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+    .prod-card .p-price { font-size: 18px; font-weight: 800; color: var(--accent); }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .modal-card { background: #fff; border-radius: 16px; padding: 26px; max-width: 480px; width: 100%; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-body p { margin-bottom: 8px; font-size: 14px; }
+
+    @media (max-width: 1024px) {
+      .kpis, .prod-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar { width: 200px; }
+    }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 12px 16px; }
+      .sb-brand { margin-bottom: 0; padding: 6px 10px; }
+      .sb-nav { flex-direction: row; }
+      .sb-footer { display: none; }
+      .kpis, .prod-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="sb-brand"><img src="assets/tc-logo.png" alt="T&C" /></div>
+      <nav class="sb-nav">
+        <button class="sb-link active" onclick="switchView('orders', this)">📦 অর্ডারসমূহ</button>
+        <button class="sb-link" onclick="switchView('products', this)">🧥 প্রোডাক্ট লিস্ট</button>
+      </nav>
+    </div>
+    <div class="sb-footer">
+      <a href="/" target="_blank" class="sb-store">লাইভ স্টোর দেখুন ↗</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <h1 id="pageTitle">অর্ডার ম্যানেজমেন্ট</h1>
+      <div class="header-actions">
+        <input type="text" id="searchInput" class="search-box" placeholder="নাম বা ফোন দিয়ে খুঁজুন..." />
+        <button type="button" id="refreshBtn" class="btn btn-navy">↻ রিফ্রেশ</button>
+        <button type="button" id="exportBtn" class="btn btn-accent">⬇ CSV</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Orders View -->
+      <div id="ordersView">
+        <section class="kpis">
+          <div class="kpi">
+            <div><div class="kpi-lbl">মোট অর্ডার</div><div class="kpi-val" id="kpiTotal">0</div></div>
+            <div class="kpi-icon ic-blue">📦</div>
+          </div>
+          <div class="kpi">
+            <div><div class="kpi-lbl">পেন্ডিং অর্ডার</div><div class="kpi-val" id="kpiPending">0</div></div>
+            <div class="kpi-icon ic-amber">⏳</div>
+          </div>
+          <div class="kpi">
+            <div><div class="kpi-lbl">কনফার্মড / ডেলিভার্ড</div><div class="kpi-val" id="kpiDone">0</div></div>
+            <div class="kpi-icon ic-green">✅</div>
+          </div>
+          <div class="kpi">
+            <div><div class="kpi-lbl">মোট বিক্রি</div><div class="kpi-val" id="kpiRev">৳ 0</div></div>
+            <div class="kpi-icon ic-purple">💰</div>
+          </div>
+        </section>
+
+        <div class="filters" id="filterPills">
+          <button class="f-pill active" data-st="ALL">সব</button>
+          <button class="f-pill" data-st="Pending">Pending</button>
+          <button class="f-pill" data-st="Confirmed">Confirmed</button>
+          <button class="f-pill" data-st="Shipped">Shipped</button>
+          <button class="f-pill" data-st="Delivered">Delivered</button>
+          <button class="f-pill" data-st="Cancelled">Cancelled</button>
+        </div>
+
+        <div class="card-box">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#ID</th>
+                  <th>ক্রেতা</th>
+                  <th>মোবাইল</th>
+                  <th>প্রোডাক্ট</th>
+                  <th>মোট</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody">
+                <tr><td colspan="7" style="text-align:center; padding:40px; color:#64748b;">লোড হচ্ছে...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products View -->
+      <div id="productsView" style="display:none;">
+        <div class="prod-grid">
+          <div class="prod-card"><img src="assets/studio3d_white.png" /><h3>White BOSS Jacket</h3><div class="p-price">৳ ২,২০০</div></div>
+          <div class="prod-card"><img src="assets/studio3d_black.png" /><h3>Black 3-Stripe Jacket</h3><div class="p-price">৳ ২,২০০</div></div>
+          <div class="prod-card"><img src="assets/studio3d_beige.png" /><h3>Beige 3-Stripe Jacket</h3><div class="p-price">৳ ২,২০০</div></div>
+          <div class="prod-card"><img src="assets/studio3d_olive.png" /><h3>Olive 3-Stripe Jacket</h3><div class="p-price">৳ ২,২০০</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div id="detailModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="mTitle">অর্ডার #</h3>
+        <button class="btn btn-ghost" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let allOrders = [];
+    let currentFilter = 'ALL';
+
+    function fmt(n) { return '৳ ' + Number(n).toLocaleString('en-US'); }
+
+    function switchView(view, btn) {
+      document.querySelectorAll('.sb-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('ordersView').style.display = view === 'orders' ? 'block' : 'none';
+      document.getElementById('productsView').style.display = view === 'products' ? 'block' : 'none';
+      document.getElementById('pageTitle').textContent = view === 'orders' ? 'অর্ডার ম্যানেজমেন্ট' : 'প্রোডাক্ট লিস্ট (৪টি)';
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/orders');
+      const data = await res.json();
+      allOrders = data.orders || [];
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allOrders.filter(o => {
+        const matchQ = !q || o.customer_name.toLowerCase().includes(q) || o.phone.toLowerCase().includes(q);
+        const matchS = currentFilter === 'ALL' || o.status === currentFilter;
+        return matchQ && matchS;
+      });
+
+      document.getElementById('kpiTotal').textContent = allOrders.length;
+      document.getElementById('kpiPending').textContent = allOrders.filter(o => o.status === 'Pending').length;
+      document.getElementById('kpiDone').textContent = allOrders.filter(o => ['Confirmed','Shipped','Delivered'].includes(o.status)).length;
+      const rev = allOrders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
+      document.getElementById('kpiRev').textContent = fmt(rev);
+
+      const tbody = document.getElementById('ordersBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#64748b;">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const initials = o.customer_name.trim().slice(0, 2).toUpperCase();
+        let itemsText = '';
+        try {
+          itemsText = JSON.parse(o.items_json).map(i => `${i.name} × ${i.qty}`).join(', ');
+        } catch { itemsText = o.items_json; }
+
+        const opts = ['Pending','Confirmed','Shipped','Delivered','Cancelled']
+          .map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
+
+        return `<tr>
+          <td><strong>#${o.id}</strong><br><small style="color:#64748b">${o.created_at}</small></td>
+          <td><div class="cust-cell"><div class="avatar">${initials}</div><div><strong>${o.customer_name}</strong><br><small style="color:#64748b">${o.address}</small></div></div></td>
+          <td>${o.phone}</td>
+          <td>${itemsText}<br><small>Size: <strong>${o.size}</strong></small></td>
+          <td><strong>${fmt(o.total)}</strong></td>
+          <td><span class="badge st-${o.status}">${o.status}</span></td>
+          <td>
+            <div class="act-btns">
+              <select class="status-sel" onchange="updateStatus(${o.id}, this.value)">${opts}</select>
+              <button class="btn btn-ghost" onclick="openDetail(${o.id})">দেখুন</button>
+              <button class="btn btn-ghost" style="color:#b91c1c" onclick="deleteOrder(${o.id})">✕</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openDetail(id) {
+      const o = allOrders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('mTitle').textContent = `অর্ডার #${o.id} (${o.status})`;
+      let itemsHtml = '';
+      try {
+        itemsHtml = JSON.parse(o.items_json).map(i => `• ${i.name} × ${i.qty} (${fmt(i.price * i.qty)})`).join('<br>');
+      } catch { itemsHtml = o.items_json; }
+      document.getElementById('mBody').innerHTML = `
+        <p><strong>ক্রেতা:</strong> ${o.customer_name}</p>
+        <p><strong>মোবাইল:</strong> ${o.phone}</p>
+        <p><strong>ঠিকানা:</strong> ${o.address}</p>
+        <p><strong>সাইজ:</strong> ${o.size}</p>
+        <p><strong>আইটেম:</strong><br>${itemsHtml}</p>
+        <hr style="margin:12px 0; border:none; border-top:1px solid #e2e8f0;" />
+        <p>সাবটোটাল: ${fmt(o.subtotal)} | ডিসকাউন্ট: -${fmt(o.discount)} | ডেলিভারি: ${fmt(o.delivery)}</p>
+        <p style="font-size:18px; color:#1b365d;"><strong>সর্বমোট: ${fmt(o.total)}</strong></p>
+      `;
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+    function closeDetail() { document.getElementById('detailModal').style.display = 'none'; }
+
+    async function updateStatus(id, status) {
+      await fetch(`/api/orders/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      await loadOrders();
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm(`অর্ডার #${id} ডিলিট করতে চান?`)) return;
+      await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+      await loadOrders();
+    }
+
+    document.querySelectorAll('#filterPills .f-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filterPills .f-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.st;
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('refreshBtn').addEventListener('click', loadOrders);
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const headers = ['ID','Date','Name','Phone','Address','Size','Qty','Total','Status'];
+      const rows = allOrders.map(o => [o.id, o.created_at, o.customer_name, o.phone, `"${o.address.replace(/"/g,'""')}"`, o.size, o.total_qty, o.total, o.status].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tc_orders.csv';
+      a.click();
+    });
+
+    loadOrders();
+  </script>
+</body>
+</html>

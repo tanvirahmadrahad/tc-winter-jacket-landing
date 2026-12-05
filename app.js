@@ -1,0 +1,277 @@
+const HERO_DATA = {
+  white: {
+    front: 'assets/studio3d_white.png',
+    back: 'assets/detail_quilted_cutout.png',
+    cap: 'White BOSS • Quilted Inner Lining',
+    label: 'White BOSS',
+  },
+  black: {
+    front: 'assets/studio3d_black.png',
+    back: 'assets/black_back_cutout.png',
+    cap: 'Black 3-Stripe • Warm Tan Inner Collar',
+    label: 'Black 3-Stripe',
+  },
+  beige: {
+    front: 'assets/studio3d_beige.png',
+    back: 'assets/beige_back_cutout.png',
+    cap: 'Beige 3-Stripe • Royal Contrast Series',
+    label: 'Beige 3-Stripe',
+  },
+  olive: {
+    front: 'assets/studio3d_olive.png',
+    back: 'assets/olive_back_fullres_cutout.png',
+    cap: 'Olive 3-Stripe • Outdoor Series',
+    label: 'Olive 3-Stripe',
+  },
+};
+
+const DETAIL_TABS = {
+  white: 'assets/editorial_split_01_white_boss.png',
+  black: 'assets/editorial_split_02_black.png',
+  beige: 'assets/editorial_split_03_beige.png',
+  olive: 'assets/editorial_split_04_olive.png',
+};
+
+let currentHeroColor = 'white';
+let currentHeroView = 'front';
+let currentDetailColor = 'white';
+
+const heroMainImg = document.getElementById('heroMainImg');
+const heroCaption = document.getElementById('heroCaption');
+
+function renderHeroImage() {
+  heroMainImg.src = HERO_DATA[currentHeroColor][currentHeroView];
+  heroCaption.textContent = HERO_DATA[currentHeroColor].cap;
+}
+
+// Hero Swatches
+document.querySelectorAll('#heroSwatches .swatch-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#heroSwatches .swatch-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentHeroColor = btn.dataset.color;
+    renderHeroImage();
+  });
+});
+
+// Hero Front / Back Toggle
+document.querySelectorAll('#viewToggle .vt-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#viewToggle .vt-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentHeroView = btn.dataset.view;
+    renderHeroImage();
+  });
+});
+
+// Detail Tabs + Direct Order Button
+const detailStageImg = document.getElementById('detailStageImg');
+const orderThisColorBtn = document.getElementById('orderThisColorBtn');
+
+document.querySelectorAll('#detailTabs .tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#detailTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDetailColor = btn.dataset.tab;
+    detailStageImg.src = DETAIL_TABS[currentDetailColor];
+    orderThisColorBtn.textContent = `এই কালারটি (${HERO_DATA[currentDetailColor].label}) অর্ডার করুন`;
+  });
+});
+
+orderThisColorBtn.addEventListener('click', () => {
+  document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+    const qtyEl = item.querySelector('.qty-val');
+    if (item.dataset.id === currentDetailColor) {
+      if (parseInt(qtyEl.textContent, 10) === 0) qtyEl.textContent = '1';
+    }
+  });
+  updateSummary();
+  document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+});
+
+// Countdown Timer
+let remainingSeconds = 5 * 3600 + 42 * 60 + 18;
+const timerEl = document.getElementById('offerTimer');
+setInterval(() => {
+  if (remainingSeconds > 0) remainingSeconds--;
+  const h = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+  const s = String(remainingSeconds % 60).padStart(2, '0');
+  if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
+}, 1000);
+
+// Checkout Calculator
+function formatBDT(num) {
+  return '৳ ' + num.toLocaleString('en-US');
+}
+
+function updateSummary() {
+  let totalQty = 0;
+  let subtotal = 0;
+  document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+    const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+    const price = parseInt(item.dataset.price, 10);
+    totalQty += qty;
+    subtotal += qty * price;
+  });
+
+  const discount = totalQty >= 2 ? 200 : 0;
+  const delInput = document.querySelector('input[name="delivery"]:checked');
+  const delivery = totalQty > 0 && delInput ? parseInt(delInput.value, 10) : 0;
+  const grandTotal = Math.max(0, subtotal - discount + delivery);
+
+  document.getElementById('sumQty').textContent = totalQty;
+  document.getElementById('sumSub').textContent = formatBDT(subtotal);
+  document.getElementById('discountRow').style.display = discount > 0 ? 'flex' : 'none';
+  document.getElementById('sumDel').textContent = formatBDT(delivery);
+  document.getElementById('sumTotal').textContent = formatBDT(grandTotal);
+  document.getElementById('placeOrderBtn').textContent = `অর্ডার কনফার্ম করুন — ${formatBDT(grandTotal)}`;
+}
+
+document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+  const valEl = item.querySelector('.qty-val');
+  item.querySelector('.minus').addEventListener('click', () => {
+    const cur = parseInt(valEl.textContent, 10);
+    if (cur > 0) {
+      valEl.textContent = cur - 1;
+      updateSummary();
+    }
+  });
+  item.querySelector('.plus').addEventListener('click', () => {
+    const cur = parseInt(valEl.textContent, 10);
+    valEl.textContent = cur + 1;
+    updateSummary();
+  });
+});
+
+document.querySelectorAll('input[name="delivery"]').forEach((r) => {
+  r.addEventListener('change', updateSummary);
+});
+
+// Order Submit -> Save to SQLite via /api/orders
+const modal = document.getElementById('confirmModal');
+document.getElementById('orderForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const items = [];
+  let totalQty = 0;
+  let subtotal = 0;
+  document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+    const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+    const price = parseInt(item.dataset.price, 10);
+    if (qty > 0) {
+      items.push({ id: item.dataset.id, name: item.querySelector('.v-name').textContent, qty, price });
+      totalQty += qty;
+      subtotal += qty * price;
+    }
+  });
+
+  if (totalQty === 0) {
+    alert('দয়া করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।');
+    return;
+  }
+
+  const discount = totalQty >= 2 ? 200 : 0;
+  const delivery = parseInt(document.querySelector('input[name="delivery"]:checked').value, 10);
+  const grandTotal = Math.max(0, subtotal - discount + delivery);
+
+  const phone = document.getElementById('custPhone').value.trim();
+  if (!/^01[3-9]\d{8}$/.test(phone)) {
+    alert('দয়া করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।');
+    return;
+  }
+
+  const divVal = document.getElementById('custDivision')?.value || '';
+  const distVal = document.getElementById('custDistrict')?.value || '';
+  const thanaVal = document.getElementById('custThana')?.value.trim() || '';
+  const altPhone = document.getElementById('custAltPhone')?.value.trim() || '';
+  const noteVal = document.getElementById('custNote')?.value.trim() || '';
+  const streetVal = document.getElementById('custAddress').value.trim();
+
+  const fullAddress = `${streetVal}, ${thanaVal}, ${distVal}, ${divVal}` +
+    (altPhone ? ` | বিকল্প: ${altPhone}` : '') +
+    (noteVal ? ` | নোট: ${noteVal}` : '');
+
+  const payload = {
+    customer_name: document.getElementById('custName').value.trim(),
+    phone,
+    address: fullAddress,
+    size: document.querySelector('input[name="size"]:checked').value,
+    items,
+    total_qty: totalQty,
+    subtotal,
+    discount,
+    delivery,
+    total: grandTotal,
+  };
+
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const result = await res.json();
+    const orderNum = result.id ? `অর্ডার #${result.id} — ` : '';
+    document.getElementById('modalSummary').textContent =
+      `${orderNum}${payload.customer_name} (${payload.phone}) — সাইজ: ${payload.size}, মোট ${totalQty}টি জ্যাকেট (${formatBDT(grandTotal)}, ক্যাশ অন ডেলিভারি)। শীঘ্রই আমাদের টিম আপনার সাথে যোগাযোগ করবে।`;
+    modal.style.display = 'flex';
+    e.target.reset();
+  } catch (err) {
+    alert('অর্ডার সাবমিট করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+  }
+});
+
+document.getElementById('closeModal').addEventListener('click', () => {
+  modal.style.display = 'none';
+});
+
+updateSummary();
+
+// Bangladesh 8 Divisions & 64 Districts
+const BD_LOCATIONS = {
+  "ঢাকা": ["ঢাকা", "গাজীপুর", "নারায়ণগঞ্জ", "টাঙ্গাইল", "কিশোরগঞ্জ", "মানিকগঞ্জ", "মুন্সিগঞ্জ", "নরসিংদী", "ফরিদপুর", "গোপালগঞ্জ", "মাদারীপুর", "রাজবাড়ী", "শরীয়তপুর"],
+  "চট্টগ্রাম": ["চট্টগ্রাম", "কক্সবাজার", "কুমিল্লা", "ব্রাহ্মণবাড়িয়া", "চাঁদপুর", "ফেনী", "লক্ষ্মীপুর", "নোয়াখালী", "বান্দরবান", "খাগড়াছড়ি", "রাঙ্গামাটি"],
+  "রাজশাহী": ["রাজশাহী", "বগুড়া", "পাবনা", "সিরাজগঞ্জ", "নাটোর", "নওগাঁ", "চাঁপাইনবাবগঞ্জ", "জয়পুরহাট"],
+  "খুলনা": ["খুলনা", "যশোর", "সাতক্ষীরা", "বাগেরহাট", "ঝিনাইদহ", "কুষ্টিয়া", "মাগুরা", "মেহেরপুর", "নড়াইল", "চুয়াডাঙ্গা"],
+  "সিলেট": ["সিলেট", "মৌলভীবাজার", "হবিগঞ্জ", "সুনামগঞ্জ"],
+  "বরিশাল": ["বরিশাল", "পটুয়াখালী", "ভোলা", "পিরোজপুর", "বরগুনা", "ঝালকাঠি"],
+  "রংপুর": ["রংপুর", "দিনাজপুর", "কুড়িগ্রাম", "গাইবান্ধা", "নীলফামারী", "লালমনিরহাট", "ঠাকুরগাঁও", "পঞ্চগড়"],
+  "ময়মনসিংহ": ["ময়মনসিংহ", "জামালপুর", "নেত্রকোণা", "শেরপুর"]
+};
+
+const divSel = document.getElementById('custDivision');
+const distSel = document.getElementById('custDistrict');
+
+if (divSel && distSel) {
+  Object.keys(BD_LOCATIONS).forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = d;
+    divSel.appendChild(opt);
+  });
+
+  function populateDistricts(division) {
+    distSel.innerHTML = '';
+    (BD_LOCATIONS[division] || []).forEach((dist) => {
+      const opt = document.createElement('option');
+      opt.value = dist;
+      opt.textContent = dist;
+      distSel.appendChild(opt);
+    });
+    syncDeliveryByDistrict();
+  }
+
+  function syncDeliveryByDistrict() {
+    const isDhaka = distSel.value === 'ঢাকা';
+    const targetVal = isDhaka ? '70' : '120';
+    const radio = document.querySelector(`input[name="delivery"][value="${targetVal}"]`);
+    if (radio) {
+      radio.checked = true;
+      updateSummary();
+    }
+  }
+
+  divSel.addEventListener('change', () => populateDistricts(divSel.value));
+  distSel.addEventListener('change', syncDeliveryByDistrict);
+  populateDistricts('ঢাকা');
+}
