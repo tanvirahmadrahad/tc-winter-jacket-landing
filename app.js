@@ -1,8 +1,8 @@
 const HERO_DATA = {
   white: {
     front: 'assets/studio3d_white.png',
-    back: 'assets/detail_quilted_cutout.png',
-    cap: 'White BOSS • Quilted Inner Lining',
+    back: 'assets/white_back_3d.jpg',
+    cap: 'White BOSS • Full Back View',
     label: 'White BOSS',
   },
   black: {
