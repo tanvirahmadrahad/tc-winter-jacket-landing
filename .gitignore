@@ -1,3 +1,4 @@
 orders.db
 preview_*.png
 __pycache__/
+.vercel

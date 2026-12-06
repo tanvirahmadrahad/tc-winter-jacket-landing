@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T&amp;C Account — Sign Up &amp; Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --navy:#1b365d; --accent:#c85a32; --cream:#f5f3ef; --border:#e2e8f0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Hind Siliguri',sans-serif; background:var(--cream); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:18px; padding:30px; max-width:440px; width:100%; box-shadow:0 12px 32px rgba(0,0,0,0.06); }
+    .logo { display:block; height:40px; margin:0 auto 18px; }
+    .tabs { display:flex; gap:8px; margin-bottom:20px; background:var(--cream); padding:4px; border-radius:10px; }
+    .tab { flex:1; border:none; background:transparent; padding:9px; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .tab.active { background:var(--navy); color:#fff; }
+    .fg { margin-bottom:12px; }
+    .fg label { display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--navy); }
+    .fg input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:14px; }
+    .btn { width:100%; padding:12px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; margin-top:6px; }
+    .btn-sec { background:var(--navy); margin-top:8px; }
+    .msg { padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:14px; display:none; }
+    .msg.err { background:#fee2e2; color:#b91c1c; display:block; }
+    .msg.ok { background:#dcfce7; color:#15803d; display:block; }
+    .msg a { color:var(--navy); font-weight:700; word-break:break-all; }
+    .back { display:block; text-align:center; margin-top:16px; color:var(--navy); font-size:13px; font-weight:700; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="assets/tc-logo.png" alt="T&C" class="logo" />
+    <div id="statusMsg" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="showTab('login')">লগইন (Login)</button>
+      <button class="tab" id="tabReg" onclick="showTab('reg')">নতুন অ্যাকাউন্ট (Sign Up)</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm">
+      <div class="fg"><label>Gmail *</label><input type="email" id="lEmail" required placeholder="example@gmail.com" /></div>
+      <div class="fg"><label>পাসওয়ার্ড *</label><input type="password" id="lPass" required placeholder="******" /></div>
+      <button type="submit" class="btn">লগইন করুন</button>
+      <button type="button" id="resendBtn" class="btn btn-sec" style="display:none;">↻ ভেরিফিকেশন লিংক আবার পাঠান (Resend)</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="regForm" style="display:none;">
+      <div class="fg"><label>আপনার নাম *</label><input type="text" id="rName" required placeholder="তানভীর আহমেদ" /></div>
+      <div class="fg"><label>Gmail * (শুধু @gmail.com)</label><input type="email" id="rEmail" required placeholder="name@gmail.com" /></div>
+      <div class="fg"><label>মোবাইল নম্বর * (01 দিয়ে শুরু, ১১ ডিজিট)</label><input type="tel" id="rPhone" required placeholder="017XXXXXXXX" /></div>
+      <div class="fg"><label>ঠিকানা * (+ বা . ব্যবহার করা যাবে না)</label><input type="text" id="rAddr" required placeholder="মিরপুর ১০, ঢাকা" /></div>
+      <div class="fg"><label>পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="rPass" required placeholder="******" /></div>
+      <button type="submit" class="btn">অ্যাকাউন্ট তৈরি করুন</button>
+    </form>
+
+    <a href="/" class="back">← হোম পেজে ফিরে যান</a>
+  </div>
+
+  <script>
+    const msgEl = document.getElementById('statusMsg');
+    const resendBtn = document.getElementById('resendBtn');
+
+    function showMsg(html, isErr) {
+      msgEl.innerHTML = html;
+      msgEl.className = 'msg ' + (isErr ? 'err' : 'ok');
+    }
+
+    function showTab(t) {
+      document.getElementById('loginForm').style.display = t === 'login' ? 'block' : 'none';
+      document.getElementById('regForm').style.display = t === 'reg' ? 'block' : 'none';
+      document.getElementById('tabLogin').classList.toggle('active', t === 'login');
+      document.getElementById('tabReg').classList.toggle('active', t === 'reg');
+      msgEl.className = 'msg';
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('verified') === '1') showMsg('✅ আপনার ইমেইল ভেরিফাই সম্পন্ন হয়েছে! এখন লগইন করুন।', false);
+    if (params.get('verified') === '0') showMsg('❌ ভেরিফিকেশন লিংকটি সঠিক নয় বা মেয়াদ শেষ হয়েছে।', true);
+
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('rEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('rPhone').value.trim();
+      const address = document.getElementById('rAddr').value.trim();
+      const password = document.getElementById('rPass').value;
+
+      if (!email.endsWith('@gmail.com')) return showMsg('শুধুমাত্র @gmail.com ইমেইল ব্যবহার করা যাবে।', true);
+      if (!/^01\d{9}$/.test(phone)) return showMsg('মোবাইল নম্বর অবশ্যই 01 দিয়ে শুরু এবং ১১ ডিজিটের হতে হবে।', true);
+      if (!/^[a-zA-Z0-9\u0980-\u09FF\s,\-/]+$/.test(address)) return showMsg('ঠিকানায় + , . বা কোনো স্পেশাল চিহ্ন দেওয়া যাবে না।', true);
+
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: document.getElementById('rName').value.trim(), email, phone, address, password })
+      });
+      const data = await res.json();
+      if (!data.ok) return showMsg(data.error, true);
+      showMsg(`✅ অ্যাকাউন্ট তৈরি হয়েছে! লগইন করার আগে এই লিংকে ক্লিক করে ভেরিফাই করুন:<br><a href="${data.verify_url}">${data.verify_url}</a>`, false);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resendBtn.style.display = 'none';
+      const email = document.getElementById('lEmail').value.trim().toLowerCase();
+      const password = document.getElementById('lPass').value;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showMsg(data.error, true);
+        if (data.unverified) resendBtn.style.display = 'block';
+        return;
+      }
+      showMsg(`🎉 স্বাগতম, ${data.user.name}! লগইন সফল হয়েছে।`, false);
+    });
+
+    resendBtn.addEventListener('click', async () => {
+      const email = document.getElementById('lEmail').value.trim().toLowerCase();
+      const res = await fetch('/api/auth/resend', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!data.ok) return showMsg(data.error, true);
+      showMsg(`📧 নতুন ভেরিফিকেশন লিংক:<br><a href="${data.verify_url}">${data.verify_url}</a>`, false);
+    });
+  </script>
+</body>
+</html>
