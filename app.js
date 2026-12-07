@@ -2,24 +2,28 @@ const HERO_DATA = {
   white: {
     front: 'assets/studio3d_white.png',
     back: 'assets/white_back_3d.jpg',
+    model: 'assets/model_white.jpg',
     cap: 'White BOSS • Full Back View',
     label: 'White BOSS',
   },
   black: {
     front: 'assets/studio3d_black.png',
     back: 'assets/black_back_cutout.png',
+    model: 'assets/model_white.jpg',
     cap: 'Black 3-Stripe • Warm Tan Inner Collar',
     label: 'Black 3-Stripe',
   },
   beige: {
     front: 'assets/studio3d_beige.png',
     back: 'assets/beige_back_cutout.png',
+    model: 'assets/model_beige.jpg',
     cap: 'Beige 3-Stripe • Royal Contrast Series',
     label: 'Beige 3-Stripe',
   },
   olive: {
     front: 'assets/studio3d_olive.png',
     back: 'assets/olive_back_fullres_cutout.png',
+    model: 'assets/model_olive.jpg',
     cap: 'Olive 3-Stripe • Outdoor Series',
     label: 'Olive 3-Stripe',
   },
