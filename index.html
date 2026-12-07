@@ -36,6 +36,7 @@
         <a href="#features">বৈশিষ্ট্য</a>
         <a href="#size-guide">সাইজ গাইড</a>
         <a href="#reviews">রিভিউ</a>
+        <a href="#faq">প্রশ্নোত্তর</a>
       </nav>
       <a href="#order" class="btn btn-primary btn-sm">অর্ডার করুন</a>
     </div>
@@ -89,7 +90,7 @@
             <button type="button" class="vt-btn" data-view="model">👤 Model View</button>
           </div>
           <img id="heroMainImg" src="assets/studio3d_white.png" alt="T&amp;C Winter Jacket" />
-          <div class="hero-card-caption" id="heroCaption">White BOSS • Quilted Inner Lining</div>
+          <div class="hero-card-caption" id="heroCaption">White BOSS • 3D Front View</div>
         </div>
       </div>
     </div>
@@ -221,6 +222,31 @@
     </div>
   </section>
 
+  <!-- FAQ Section -->
+  <section id="faq" class="section bg-cream">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>সাধারণ প্রশ্নোত্তর</h2>
+        <p>অর্ডার করার আগে ক্রেতাদের সাধারণ প্রশ্নের উত্তর</p>
+      </div>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button type="button" class="faq-q">ডেলিভারি পেতে কতদিন সময় লাগে? <span>+</span></button>
+          <div class="faq-a">ঢাকার ভেতরে ২৪–৪৮ ঘণ্টা এবং ঢাকার বাইরে সারা বাংলাদেশে ২–৩ দিনের মধ্যে হোম ডেলিভারি পৌঁছে যায়।</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">পণ্য হাতে পেয়ে কি চেক করে নিতে পারব? <span>+</span></button>
+          <div class="faq-a">জি অবশ্যই! ডেলিভারি ম্যানের সামনে জ্যাকেটের কোয়ালিটি, জিপার ও সাইজ দেখে তারপর টাকা পরিশোধ করবেন।</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">সাইজ না মিললে কি পরিবর্তন করা যাবে? <span>+</span></button>
+          <div class="faq-a">হ্যাঁ, পণ্য হাতে পাওয়ার ৭ দিনের মধ্যে আমাদের সাথে যোগাযোগ করলে সহজেই সাইজ এক্সচেঞ্জ করে নিতে পারবেন।</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- One-Page Checkout Form -->
   <section id="order" class="section bg-navy">
     <div class="container">
@@ -230,10 +256,13 @@
         <p>১০০% ক্যাশ অন ডেলিভারি • কোনো অগ্রিম পেমেন্টের প্রয়োজন নেই</p>
       </div>
 
+      <div id="savedOrderWrap" class="saved-order-pill"></div>
+
       <form id="orderForm" class="checkout-grid" novalidate>
         <!-- Left: Product & Billing -->
         <div class="checkout-panel">
           <h3>১. জ্যাকেট ও পরিমাণ সিলেক্ট করুন</h3>
+          <div class="size-quick-hint">📏 সাইজ গাইড: <strong>M</strong> (52–62kg) • <strong>L</strong> (63–72kg) • <strong>XL</strong> (73–82kg) • <strong>2XL</strong> (83–92kg) • <strong>3XL</strong> (93–102kg)</div>
           <div class="variant-list" id="variantList">
             <div class="variant-item active-var" data-id="white" data-price="2200">
               <img src="assets/studio3d_white.png" alt="White BOSS" />
@@ -278,6 +307,7 @@
             </div>
           </div>
           <div class="variant-err" id="variantErr">অনুগ্রহ করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।</div>
+          <div class="combo-nudge" id="comboNudge">🔥 আর মাত্র ১টি জ্যাকেট যোগ করলেই পাচ্ছেন ৳ ২০০ কম্বো ডিসকাউন্ট!</div>
 
   <h3 class="mt-24">২. ডেলিভারি ও ঠিকানা</h3>
 
@@ -380,8 +410,10 @@
       <div class="modal-icon">✅</div>
       <h3>আপনার অর্ডারটি সফলভাবে গৃহীত হয়েছে!</h3>
       <p id="modalSummary"></p>
+      <div id="receiptBox" class="receipt-box"></div>
       <div class="modal-actions">
         <a id="modalWaBtn" href="https://wa.me/8801773355222" target="_blank" rel="noopener" class="btn btn-wa-modal">💬 WhatsApp-এ অর্ডার কনফার্ম করুন</a>
+        <button type="button" id="copyOrderBtn" class="btn btn-copy-modal">📋 অর্ডার ডিটেইলস কপি করুন</button>
         <button type="button" id="closeModal" class="btn btn-primary">ঠিক আছে</button>
       </div>
     </div>
