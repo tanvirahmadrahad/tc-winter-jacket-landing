@@ -582,3 +582,70 @@ body {
   .form-row-2 { grid-template-columns: 1fr; }
   .summary-panel { position: static; }
 }
+
+/* Premium Feature Cards Upgrade */
+.feat-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--navy);
+  border-radius: 16px;
+  padding: 28px 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+.feat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 14px;
+  border: 1px solid #e2ddd3;
+}
+
+/* Auto-Scrolling Reviews Marquee */
+.rev-marquee {
+  overflow: hidden;
+  width: 100%;
+  padding: 10px 0 20px;
+}
+.rev-track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  animation: revScroll 38s linear infinite;
+}
+.rev-marquee:hover .rev-track {
+  animation-play-state: paused;
+}
+@keyframes revScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.rev-track .review-card {
+  width: 340px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rev-track .reviewer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.rev-track .reviewer span {
+  color: var(--accent);
+  font-weight: 700;
+}
