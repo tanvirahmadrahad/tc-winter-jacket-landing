@@ -90,6 +90,19 @@ orderThisColorBtn.addEventListener('click', () => {
     }
   });
   updateSummary();
+  const listEl = document.getElementById('sumItemsList');
+  if (listEl) {
+    const lines = [];
+    document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+      const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+      const size = item.querySelector('.v-size')?.value || 'L';
+      const name = item.querySelector('.v-name').textContent;
+      const price = parseInt(item.dataset.price, 10);
+      item.classList.toggle('active-var', qty > 0);
+      if (qty > 0) lines.push(`<div><span>${name} (${size}) × ${qty}</span><strong>${formatBDT(qty * price)}</strong></div>`);
+    });
+    listEl.innerHTML = lines.length ? lines.join('') : '<div>কোনো জ্যাকেট সিলেক্ট করা হয়নি</div>';
+  }
   document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
 });
 
@@ -305,11 +318,11 @@ if (divSel && distSel) {
   document.body.appendChild(lb);
 
   const lbImg = document.getElementById('tcLightboxImg');
-  document.querySelectorAll('.hero-card img, .detail-stage img').forEach((img) => {
-    img.addEventListener('click', () => {
-      lbImg.src = img.src;
+  document.addEventListener('click', (e) => {
+    if (e.target.matches('.hero-card img, .detail-stage img')) {
+      lbImg.src = e.target.src;
       lb.style.display = 'flex';
-    });
+    }
   });
   lb.addEventListener('click', (e) => {
     if (e.target === lb || e.target.id === 'tcLightboxClose') lb.style.display = 'none';
