@@ -726,10 +726,16 @@ body {
 
 /* Mobile Responsive Polish for New Additions */
 @media (max-width: 600px) {
-  .variant-item { gap: 8px; padding: 8px 10px; }
-  .variant-item img { width: 40px; height: 40px; }
-  .v-name { font-size: 13px; }
-  .v-size { padding: 4px 6px; font-size: 12px; }
+  .variant-item { gap: 6px; padding: 8px 8px; }
+  .variant-item img { width: 36px; height: 36px; flex-shrink: 0; }
+  .v-info { min-width: 0; }
+  .v-name { font-size: 13px; line-height: 1.25; }
+  .v-price { font-size: 12px; }
+  .v-old { font-size: 11px; margin-left: 3px; }
+  .v-size { padding: 4px 5px; font-size: 12px; flex-shrink: 0; }
+  .qty-ctrl { gap: 5px; flex-shrink: 0; }
+  .qty-btn { width: 25px; height: 25px; font-size: 15px; }
+  .qty-val { min-width: 14px; font-size: 14px; }
   .rev-marquee { padding: 10px 20px 20px; }
   .rev-track .review-card { width: calc(100vw - 40px); max-width: 340px; }
   .call-float {
@@ -757,7 +763,7 @@ body {
   padding: 22px;
 }
 @media (max-width: 600px) {
-  .checkout-grid { padding: 20px 16px; }
+  .checkout-grid { padding: 18px 12px; }
   .summary-panel { padding: 18px 14px; }
 }
 
