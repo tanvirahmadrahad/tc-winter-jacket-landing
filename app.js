@@ -193,9 +193,8 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     }
   });
 
-  if (totalQty === 0) {
-    alert('দয়া করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।');
-    return;
+  if (typeof window.validateV1OrderForm === 'function') {
+    if (!window.validateV1OrderForm()) return;
   }
 
   const discount = totalQty >= 2 ? 200 : 0;
@@ -203,10 +202,6 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   const grandTotal = Math.max(0, subtotal - discount + delivery);
 
   const phone = document.getElementById('custPhone').value.trim();
-  if (!/^01[3-9]\d{8}$/.test(phone)) {
-    alert('দয়া করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।');
-    return;
-  }
 
   const divVal = document.getElementById('custDivision')?.value || '';
   const distVal = document.getElementById('custDistrict')?.value || '';
@@ -275,7 +270,15 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
   modal.style.display = 'flex';
   e.target.reset();
-  const divSel = document.getElementById('custDiv');
+  document.querySelectorAll('#orderForm .field-msg').forEach((m) => {
+    m.className = 'field-msg';
+    m.textContent = '';
+  });
+  document.querySelectorAll('#orderForm .is-valid, #orderForm .is-invalid').forEach((el) => {
+    el.classList.remove('is-valid', 'is-invalid');
+  });
+  document.getElementById('variantErr')?.classList.remove('show');
+  const divSel = document.getElementById('custDivision');
   if (divSel) divSel.dispatchEvent(new Event('change'));
   if (typeof updateSummary === 'function') updateSummary();
 });
@@ -438,7 +441,10 @@ if (divSel && distSel) {
         items.push(`${item.querySelector('.v-name').textContent} (Size: ${size}) x ${qty}`);
       }
     });
-    if (!items.length) return alert('দয়া করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।');
+    if (!items.length) {
+      if (typeof window.showV1VariantError === 'function') window.showV1VariantError();
+      return;
+    }
     const total = document.getElementById('sumTotal').textContent;
     const msg = `নতুন অর্ডার (T&C):\nনাম: ${name}\nমোবাইল: ${phone}\nঠিকানা: ${addr}, ${thanaVal}, ${distVal}, ${divVal}\nপ্রোডাক্ট: ${items.join(', ')}\nসর্বমোট: ${total} (COD)`;
     window.open(`https://wa.me/8801773355222?text=${encodeURIComponent(msg)}`, '_blank');
@@ -536,7 +542,7 @@ function trackMetaEvent(eventName, params = {}) {
     return v;
   }
 
-  ['custPhone', 'altPhone'].forEach((id) => {
+  ['custPhone', 'custAltPhone'].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('blur', () => {
@@ -547,12 +553,169 @@ function trackMetaEvent(eventName, params = {}) {
 
   if (orderForm) {
     orderForm.addEventListener('submit', () => {
-      ['custPhone', 'altPhone'].forEach((id) => {
+      ['custPhone', 'custAltPhone'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = normalizeBdPhone(el.value);
       });
     }, { capture: true });
   }
+
+  // Real-time Pre-Submit Inline Validation (no native alert() popups)
+  function setFieldState(inputEl, msgEl, state, text) {
+    if (!inputEl || !msgEl) return;
+    inputEl.classList.remove('is-invalid', 'is-valid');
+    msgEl.className = 'field-msg';
+    msgEl.textContent = text || '';
+    if (state === 'err') {
+      inputEl.classList.add('is-invalid');
+      msgEl.classList.add('err');
+    } else if (state === 'hint') {
+      msgEl.classList.add('hint');
+    } else if (state === 'ok') {
+      inputEl.classList.add('is-valid');
+      msgEl.classList.add('ok');
+    }
+  }
+
+  function checkVariantQty(scrollOnError) {
+    let q = 0;
+    document.querySelectorAll('#variantList .qty-val').forEach((el) => {
+      q += parseInt(el.textContent, 10) || 0;
+    });
+    const errEl = document.getElementById('variantErr');
+    if (errEl) {
+      errEl.classList.toggle('show', q < 1);
+      if (q < 1 && scrollOnError) {
+        document.getElementById('variantList')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    return q >= 1;
+  }
+
+  window.showV1VariantError = function () {
+    checkVariantQty(true);
+  };
+
+  function validateBdPhoneInput(inputId, msgId, required, mode) {
+    const el = document.getElementById(inputId);
+    const msgEl = document.getElementById(msgId);
+    if (!el || !msgEl) return true;
+    const raw = el.value.trim();
+    const v = normalizeBdPhone(raw);
+    const isTransientIntl = mode === 'input' && (raw === '+' || raw === '+8' || raw === '+88' || raw === '8' || raw === '88');
+
+    if (!v) {
+      if (required && mode !== 'input') {
+        setFieldState(el, msgEl, 'err', 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)');
+        return false;
+      }
+      setFieldState(el, msgEl, '', '');
+      return !required;
+    }
+
+    if (isTransientIntl) {
+      setFieldState(el, msgEl, 'hint', 'বাকি নম্বর লিখুন (01 দিয়ে শুরু করে মোট ১১ ডিজিট)');
+      return false;
+    }
+
+    if (/[^0-9]/.test(v)) {
+      setFieldState(el, msgEl, 'err', 'শুধুমাত্র ইংরেজি বা বাংলা সংখ্যা ব্যবহার করুন (যেমন: 017XXXXXXXX)');
+      return false;
+    }
+
+    if ((v.length === 1 && v !== '0') || (v.length >= 2 && !/^01[3-9]/.test(v))) {
+      setFieldState(el, msgEl, 'err', 'নম্বর 013–019 দিয়ে শুরু হতে হবে (যেমন: 017XXXXXXXX)');
+      return false;
+    }
+
+    if (v.length > 11) {
+      setFieldState(el, msgEl, 'err', `১১ ডিজিটের বেশি হয়েছে (${v.length} ডিজিট) — সঠিক ১১ ডিজিট দিন`);
+      return false;
+    }
+
+    if (v.length < 11) {
+      if (mode === 'input') {
+        setFieldState(el, msgEl, 'hint', `আরও ${11 - v.length}টি সংখ্যা দিন (মোট ১১ ডিজিট লাগবে)`);
+      } else {
+        setFieldState(el, msgEl, 'err', `সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন — আর ${11 - v.length}টি সংখ্যা বাকি`);
+      }
+      return false;
+    }
+
+    setFieldState(el, msgEl, 'ok', `✓ সঠিক মোবাইল নম্বর (${v})`);
+    return true;
+  }
+
+  function validateTextField(inputId, msgId, minLen, errText, mode) {
+    const el = document.getElementById(inputId);
+    const msgEl = document.getElementById(msgId);
+    if (!el || !msgEl) return true;
+    const val = el.value.trim();
+    if (val.length >= minLen) {
+      setFieldState(el, msgEl, mode === 'submit' || val.length >= minLen ? 'ok' : '', '');
+      if (mode === 'input') msgEl.className = 'field-msg';
+      return true;
+    }
+    if (mode === 'input' && val.length === 0) {
+      setFieldState(el, msgEl, '', '');
+      return false;
+    }
+    if (mode !== 'input') {
+      setFieldState(el, msgEl, 'err', errText);
+    }
+    return false;
+  }
+
+  const nameEl = document.getElementById('custName');
+  const phoneEl = document.getElementById('custPhone');
+  const altEl = document.getElementById('custAltPhone');
+  const thanaEl = document.getElementById('custThana');
+  const addrEl = document.getElementById('custAddress');
+
+  nameEl?.addEventListener('blur', () => validateTextField('custName', 'errCustName', 2, 'অনুগ্রহ করে আপনার নাম লিখুন', 'blur'));
+  nameEl?.addEventListener('input', () => validateTextField('custName', 'errCustName', 2, 'অনুগ্রহ করে আপনার নাম লিখুন', 'input'));
+
+  phoneEl?.addEventListener('input', () => validateBdPhoneInput('custPhone', 'errCustPhone', true, 'input'));
+  phoneEl?.addEventListener('blur', () => validateBdPhoneInput('custPhone', 'errCustPhone', true, 'blur'));
+
+  altEl?.addEventListener('input', () => validateBdPhoneInput('custAltPhone', 'errCustAlt', false, 'input'));
+  altEl?.addEventListener('blur', () => validateBdPhoneInput('custAltPhone', 'errCustAlt', false, 'blur'));
+
+  thanaEl?.addEventListener('blur', () => validateTextField('custThana', 'errCustThana', 2, 'উপজেলা বা থানার নাম লিখুন', 'blur'));
+  thanaEl?.addEventListener('input', () => validateTextField('custThana', 'errCustThana', 2, 'উপজেলা বা থানার নাম লিখুন', 'input'));
+
+  addrEl?.addEventListener('blur', () => validateTextField('custAddress', 'errCustAddress', 4, 'বিস্তারিত ঠিকানা (বাসা, রোড, এলাকা) লিখুন', 'blur'));
+  addrEl?.addEventListener('input', () => validateTextField('custAddress', 'errCustAddress', 4, 'বিস্তারিত ঠিকানা (বাসা, রোড, এলাকা) লিখুন', 'input'));
+
+  document.querySelectorAll('#variantList .qty-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setTimeout(() => checkVariantQty(false), 0));
+  });
+
+  window.validateV1OrderForm = function () {
+    const okQty = checkVariantQty(false);
+    const okName = validateTextField('custName', 'errCustName', 2, 'অনুগ্রহ করে আপনার নাম লিখুন', 'submit');
+    const okPhone = validateBdPhoneInput('custPhone', 'errCustPhone', true, 'submit');
+    const okThana = validateTextField('custThana', 'errCustThana', 2, 'উপজেলা বা থানার নাম লিখুন', 'submit');
+    const okAlt = validateBdPhoneInput('custAltPhone', 'errCustAlt', false, 'submit');
+    const okAddr = validateTextField('custAddress', 'errCustAddress', 4, 'বিস্তারিত ঠিকানা (বাসা, রোড, এলাকা) লিখুন', 'submit');
+
+    const firstInvalid =
+      (!okQty && document.getElementById('variantErr')) ||
+      (!okName && nameEl) ||
+      (!okPhone && phoneEl) ||
+      (!okThana && thanaEl) ||
+      (!okAlt && altEl) ||
+      (!okAddr && addrEl);
+
+    if (firstInvalid) {
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (typeof firstInvalid.focus === 'function' && firstInvalid !== document.getElementById('variantErr')) {
+        firstInvalid.focus();
+      }
+      return false;
+    }
+    return true;
+  };
 
   // Reset variant qty cleanly back to 1 White BOSS when order completes
   function resetV1OrderState() {
@@ -564,6 +727,14 @@ function trackMetaEvent(eventName, params = {}) {
       if (sz) sz.value = 'L';
       row.classList.toggle('active-var', isWhite);
     });
+    document.querySelectorAll('#orderForm .field-msg').forEach((m) => {
+      m.className = 'field-msg';
+      m.textContent = '';
+    });
+    document.querySelectorAll('#orderForm .is-valid, #orderForm .is-invalid').forEach((el) => {
+      el.classList.remove('is-valid', 'is-invalid');
+    });
+    document.getElementById('variantErr')?.classList.remove('show');
     if (typeof updateSummary === 'function') updateSummary();
     const firstSize = document.querySelector('#variantList .v-size');
     if (firstSize) firstSize.dispatchEvent(new Event('change', { bubbles: true }));

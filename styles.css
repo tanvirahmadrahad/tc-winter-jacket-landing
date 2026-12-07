@@ -780,3 +780,50 @@ body {
 .btn-wa-modal:hover {
   background: #15803d;
 }
+
+/* Inline Pre-Submit Form Validation */
+.field-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 5px;
+  display: none;
+}
+.field-msg.err {
+  display: block;
+  color: #dc2626;
+}
+.field-msg.hint {
+  display: block;
+  color: #b45309;
+}
+.field-msg.ok {
+  display: block;
+  color: #15803d;
+}
+.form-group input.is-invalid,
+.form-group textarea.is-invalid,
+.form-group select.is-invalid {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+.form-group input.is-valid,
+.form-group textarea.is-valid {
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+.variant-err {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 700;
+  display: none;
+}
+.variant-err.show {
+  display: block;
+}

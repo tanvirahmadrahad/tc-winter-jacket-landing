@@ -230,7 +230,7 @@
         <p>১০০% ক্যাশ অন ডেলিভারি • কোনো অগ্রিম পেমেন্টের প্রয়োজন নেই</p>
       </div>
 
-      <form id="orderForm" class="checkout-grid">
+      <form id="orderForm" class="checkout-grid" novalidate>
         <!-- Left: Product & Billing -->
         <div class="checkout-panel">
           <h3>১. জ্যাকেট ও পরিমাণ সিলেক্ট করুন</h3>
@@ -277,40 +277,46 @@
               </div>
             </div>
           </div>
+          <div class="variant-err" id="variantErr">অনুগ্রহ করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।</div>
 
   <h3 class="mt-24">২. ডেলিভারি ও ঠিকানা</h3>
 
           <div class="form-group">
             <label for="custName">আপনার নাম *</label>
-            <input type="text" id="custName" required placeholder="যেমন: তানভীর আহমেদ" />
+            <input type="text" id="custName" placeholder="যেমন: তানভীর আহমেদ" />
+            <div class="field-msg" id="errCustName"></div>
           </div>
           <div class="form-group">
             <label for="custPhone">মোবাইল নম্বর *</label>
-            <input type="tel" id="custPhone" required placeholder="01XXXXXXXXX" />
+            <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" />
+            <div class="field-msg" id="errCustPhone"></div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label for="custDivision">বিভাগ (Division) *</label>
-              <select id="custDivision" required></select>
+              <select id="custDivision"></select>
             </div>
             <div class="form-group">
               <label for="custDistrict">জেলা (District) *</label>
-              <select id="custDistrict" required></select>
+              <select id="custDistrict"></select>
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label for="custThana">উপজেলা / থানা *</label>
-              <input type="text" id="custThana" required placeholder="যেমন: মিরপুর / ধানমন্ডি" />
+              <input type="text" id="custThana" placeholder="যেমন: মিরপুর / ধানমন্ডি" />
+              <div class="field-msg" id="errCustThana"></div>
             </div>
             <div class="form-group">
               <label for="custAltPhone">বিকল্প মোবাইল (অপশনাল)</label>
               <input type="tel" id="custAltPhone" placeholder="01XXXXXXXXX" />
+              <div class="field-msg" id="errCustAlt"></div>
             </div>
           </div>
           <div class="form-group">
             <label for="custAddress">বিস্তারিত ঠিকানা *</label>
-            <textarea id="custAddress" rows="2" required placeholder="বাসা নং, রোড নং, এলাকা"></textarea>
+            <textarea id="custAddress" rows="2" placeholder="বাসা নং, রোড নং, এলাকা"></textarea>
+            <div class="field-msg" id="errCustAddress"></div>
           </div>
           <div class="form-group">
             <label for="custNote">অর্ডার নোট (অপশনাল)</label>
