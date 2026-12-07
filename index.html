@@ -231,6 +231,7 @@
                 <div class="v-name">White BOSS Jacket</div>
                 <div class="v-price">৳ ২,২০০ <span class="v-old">৳ ২,৮০০</span></div>
               </div>
+              <select class="v-size" aria-label="Size"><option>M</option><option selected>L</option><option>XL</option><option>2XL</option><option>3XL</option></select>
               <div class="qty-ctrl">
                 <button type="button" class="qty-btn minus">−</button>
                 <span class="qty-val">1</span>
@@ -244,6 +245,7 @@
                 <div class="v-name">Beige + Black (2-in-1 Twin)</div>
                 <div class="v-price">৳ ২,২০০ <span class="v-old">৳ ২,৮০০</span></div>
               </div>
+              <select class="v-size" aria-label="Size"><option>M</option><option selected>L</option><option>XL</option><option>2XL</option><option>3XL</option></select>
               <div class="qty-ctrl">
                 <button type="button" class="qty-btn minus">−</button>
                 <span class="qty-val">0</span>
@@ -257,6 +259,7 @@
                 <div class="v-name">Olive + Black (2-in-1 Twin)</div>
                 <div class="v-price">৳ ২,২০০ <span class="v-old">৳ ২,৮০০</span></div>
               </div>
+              <select class="v-size" aria-label="Size"><option>M</option><option selected>L</option><option>XL</option><option>2XL</option><option>3XL</option></select>
               <div class="qty-ctrl">
                 <button type="button" class="qty-btn minus">−</button>
                 <span class="qty-val">0</span>
@@ -318,21 +321,23 @@
           <div class="delivery-opts">
             <label class="del-opt">
               <input type="radio" name="delivery" value="70" checked />
-              <span>ঢাকার ভেতরে ডেলিভারি</span>
+              <span>ঢাকার ভেতরে (২৪–৪৮ ঘণ্টা)</span>
               <strong>৳ ৭০</strong>
             </label>
             <label class="del-opt">
               <input type="radio" name="delivery" value="120" />
-              <span>ঢাকার বাইরে ডেলিভারি</span>
+              <span>ঢাকার বাইরে (২–৩ দিন)</span>
               <strong>৳ ১২০</strong>
             </label>
           </div>
 
+          <div id="sumItemsList" class="sum-items-list"></div>
+
           <div class="summary-rows">
-            <div class="s-row"><span>সাবটোটাল (<span id="sumQty">1</span>টি)</span><span id="sumSub">৳ ১,৬৫০</span></div>
+            <div class="s-row"><span>সাবটোটাল (<span id="sumQty">1</span>টি)</span><span id="sumSub">৳ ২,২০০</span></div>
             <div class="s-row discount" id="discountRow" style="display:none;"><span>কম্বো ডিসকাউন্ট (২+ পিস)</span><span id="sumDisc">- ৳ ২০০</span></div>
             <div class="s-row"><span>ডেলিভারি চার্জ</span><span id="sumDel">৳ ৭০</span></div>
-            <div class="s-row total"><span>সর্বমোট</span><span id="sumTotal">৳ ১,৭২০</span></div>
+            <div class="s-row total"><span>সর্বমোট</span><span id="sumTotal">৳ ২,২৭০</span></div>
           </div>
 
           <div class="cod-box">
@@ -341,8 +346,12 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block btn-lg" id="placeOrderBtn">
-            অর্ডার কনফার্ম করুন — ৳ ১,৭২০
+            অর্ডার কনফার্ম করুন — ৳ ২,২৭০
           </button>
+          <button type="button" class="btn btn-wa-order btn-block btn-lg" id="waOrderBtn">
+            💬 WhatsApp-এ অর্ডার পাঠান
+          </button>
+          <div class="trust-mini">🔒 নিরাপদ অর্ডার • ৭ দিনের সহজ রিপ্লেসমেন্ট</div>
         </div>
       </form>
     </div>

@@ -340,3 +340,52 @@ if (divSel && distSel) {
     }
   }, 3500);
 })();
+
+// Update summary itemized list + 1-click WhatsApp Order
+(function initCheckoutUpgrades() {
+  const listEl = document.getElementById('sumItemsList');
+  const waBtn = document.getElementById('waOrderBtn');
+  if (!listEl || !waBtn) return;
+
+  function refreshItemsList() {
+    const lines = [];
+    document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+      const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+      const size = item.querySelector('.v-size')?.value || 'L';
+      const name = item.querySelector('.v-name').textContent;
+      const price = parseInt(item.dataset.price, 10);
+      item.classList.toggle('active-var', qty > 0);
+      if (qty > 0) {
+        lines.push(`<div><span>${name} (${size}) × ${qty}</span><strong>${formatBDT(qty * price)}</strong></div>`);
+      }
+    });
+    listEl.innerHTML = lines.length ? lines.join('') : '<div>কোনো জ্যাকেট সিলেক্ট করা হয়নি</div>';
+  }
+
+  document.querySelectorAll('#variantList .v-size, #variantList .qty-btn').forEach((el) => {
+    el.addEventListener('change', refreshItemsList);
+    el.addEventListener('click', () => setTimeout(refreshItemsList, 0));
+  });
+  refreshItemsList();
+
+  waBtn.addEventListener('click', () => {
+    const name = document.getElementById('custName').value.trim() || 'Customer';
+    const phone = document.getElementById('custPhone').value.trim() || '';
+    const divVal = document.getElementById('custDivision')?.value || '';
+    const distVal = document.getElementById('custDistrict')?.value || '';
+    const thanaVal = document.getElementById('custThana')?.value.trim() || '';
+    const addr = document.getElementById('custAddress').value.trim() || '';
+    const items = [];
+    document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+      const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
+      if (qty > 0) {
+        const size = item.querySelector('.v-size')?.value || 'L';
+        items.push(`${item.querySelector('.v-name').textContent} (Size: ${size}) x ${qty}`);
+      }
+    });
+    if (!items.length) return alert('দয়া করে অন্তত ১টি জ্যাকেট সিলেক্ট করুন।');
+    const total = document.getElementById('sumTotal').textContent;
+    const msg = `নতুন অর্ডার (T&C):\nনাম: ${name}\nমোবাইল: ${phone}\nঠিকানা: ${addr}, ${thanaVal}, ${distVal}, ${divVal}\nপ্রোডাক্ট: ${items.join(', ')}\nসর্বমোট: ${total} (COD)`;
+    window.open(`https://wa.me/8801773355222?text=${encodeURIComponent(msg)}`, '_blank');
+  });
+})();

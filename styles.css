@@ -642,3 +642,42 @@ body {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* Per-jacket size, summary breakdown, WhatsApp order button */
+.v-size {
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  background: #fff;
+  color: var(--navy);
+}
+.sum-items-list {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--navy);
+}
+.sum-items-list div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.sum-items-list div:last-child { margin-bottom: 0; }
+.btn-wa-order {
+  background: #16a34a;
+  color: #fff;
+  margin-top: 10px;
+}
+.btn-wa-order:hover { background: #15803d; }
+.trust-mini {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 12px;
+}
