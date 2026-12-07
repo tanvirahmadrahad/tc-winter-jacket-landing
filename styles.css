@@ -605,11 +605,14 @@ body {
   border: 1px solid #e2ddd3;
 }
 
-/* Auto-Scrolling Reviews Marquee */
+/* Auto-Scrolling Reviews Marquee (Contained with Soft Edge Fade) */
 .rev-marquee {
   overflow: hidden;
-  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
   padding: 10px 0 20px;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 .rev-track {
   display: flex;
