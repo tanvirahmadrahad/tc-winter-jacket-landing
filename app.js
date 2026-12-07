@@ -275,3 +275,42 @@ if (divSel && distSel) {
   distSel.addEventListener('change', syncDeliveryByDistrict);
   populateDistricts('ঢাকা');
 }
+
+// Full-Screen Image Lightbox (Zoom on Click)
+(function initLightbox() {
+  const style = document.createElement('style');
+  style.textContent = `
+    .hero-card img, .detail-stage img { cursor: zoom-in; }
+    #tcLightbox {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
+      display: none; align-items: center; justify-content: center;
+      z-index: 9999; padding: 20px; cursor: zoom-out;
+    }
+    #tcLightbox img { max-width: 95vw; max-height: 92vh; object-fit: contain; border-radius: 12px; }
+    #tcLightboxClose {
+      position: absolute; top: 18px; right: 24px; background: #fff; color: #0f172a;
+      border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+      font-weight: 800; cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const lb = document.createElement('div');
+  lb.id = 'tcLightbox';
+  lb.innerHTML = '<button id="tcLightboxClose" type="button">✕</button><img id="tcLightboxImg" src="" alt="Zoom" />';
+  document.body.appendChild(lb);
+
+  const lbImg = document.getElementById('tcLightboxImg');
+  document.querySelectorAll('.hero-card img, .detail-stage img').forEach((img) => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lb.style.display = 'flex';
+    });
+  });
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb || e.target.id === 'tcLightboxClose') lb.style.display = 'none';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') lb.style.display = 'none';
+  });
+})();
