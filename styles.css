@@ -736,3 +736,24 @@ body {
   }
   .call-float::before { content: '📞'; font-size: 20px; }
 }
+
+/* Unified Single-Card Checkout Shell (matching v2) */
+.checkout-grid {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 32px;
+  gap: 28px;
+}
+.checkout-panel {
+  padding: 0;
+  background: transparent;
+}
+.summary-panel {
+  background: var(--cream);
+  border-radius: 14px;
+  padding: 22px;
+}
+@media (max-width: 600px) {
+  .checkout-grid { padding: 20px 16px; }
+  .summary-panel { padding: 18px 14px; }
+}
