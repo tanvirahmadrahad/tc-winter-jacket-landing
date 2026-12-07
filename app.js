@@ -44,8 +44,17 @@ const heroMainImg = document.getElementById('heroMainImg');
 const heroCaption = document.getElementById('heroCaption');
 
 function renderHeroImage() {
-  heroMainImg.src = HERO_DATA[currentHeroColor][currentHeroView];
-  heroCaption.textContent = HERO_DATA[currentHeroColor].cap;
+  const item = HERO_DATA[currentHeroColor];
+  heroMainImg.src = item[currentHeroView];
+  const viewText =
+    currentHeroView === 'front'
+      ? '3D Front View'
+      : currentHeroView === 'model'
+        ? 'Model View'
+        : currentHeroColor === 'white'
+          ? 'Full Back View'
+          : 'Reverse Black Side';
+  heroCaption.textContent = `${item.label} • ${viewText}`;
 }
 
 // Hero Swatches
@@ -176,7 +185,9 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     const qty = parseInt(item.querySelector('.qty-val').textContent, 10);
     const price = parseInt(item.dataset.price, 10);
     if (qty > 0) {
-      items.push({ id: item.dataset.id, name: item.querySelector('.v-name').textContent, qty, price });
+      const szEl = item.querySelector('.v-size');
+      const sz = szEl ? szEl.value : 'L';
+      items.push({ id: item.dataset.id, name: item.querySelector('.v-name').textContent, size: sz, qty, price });
       totalQty += qty;
       subtotal += qty * price;
     }
@@ -208,11 +219,13 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     (altPhone ? ` | বিকল্প: ${altPhone}` : '') +
     (noteVal ? ` | নোট: ${noteVal}` : '');
 
+  const sizeSummary = items.map((it) => `${it.name} (${it.size} × ${it.qty})`).join(', ');
+  const sizeLabel = [...new Set(items.map((it) => it.size))].join('/') || 'L';
   const payload = {
     customer_name: document.getElementById('custName').value.trim(),
     phone,
     address: fullAddress,
-    size: document.querySelector('input[name="size"]:checked').value,
+    size: sizeLabel,
     items,
     total_qty: totalQty,
     subtotal,
@@ -221,21 +234,47 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     total: grandTotal,
   };
 
+  let orderId = '';
   try {
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const result = await res.json();
-    const orderNum = result.id ? `অর্ডার #${result.id} — ` : '';
-    document.getElementById('modalSummary').textContent =
-      `${orderNum}${payload.customer_name} (${payload.phone}) — সাইজ: ${payload.size}, মোট ${totalQty}টি জ্যাকেট (${formatBDT(grandTotal)}, ক্যাশ অন ডেলিভারি)। শীঘ্রই আমাদের টিম আপনার সাথে যোগাযোগ করবে।`;
-    modal.style.display = 'flex';
-    e.target.reset();
+    if (res.ok) {
+      const result = await res.json();
+      if (result && result.id) orderId = `#${result.id}`;
+    }
   } catch (err) {
-    alert('অর্ডার সাবমিট করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+    // Static deployment (Vercel) has no /api/orders backend; continue with local order confirmation + WhatsApp handoff
   }
+
+  if (!orderId) {
+    orderId = `#TC-${Math.floor(100000 + Math.random() * 900000)}`;
+  }
+
+  trackMetaEvent('Purchase', {
+    value: grandTotal,
+    currency: 'BDT',
+    num_items: totalQty,
+    content_type: 'product',
+    contents: items.map((it) => ({ id: it.id, quantity: it.qty, item_price: it.price })),
+  });
+
+  document.getElementById('modalSummary').textContent =
+    `অর্ডার ${orderId} — ${payload.customer_name} (${payload.phone}) — প্রোডাক্ট: ${sizeSummary} — সর্বমোট ${formatBDT(grandTotal)} (ক্যাশ অন ডেলিভারি)। শীঘ্রই আমাদের টিম আপনার সাথে যোগাযোগ করবে।`;
+
+  const waBtn = document.getElementById('modalWaBtn');
+  if (waBtn) {
+    const waText = `নতুন অর্ডার ${orderId} (T&C):\nনাম: ${payload.customer_name}\nমোবাইল: ${payload.phone}\nঠিকানা: ${payload.address}\nঅর্ডার: ${sizeSummary}\nডেলিভারি: ${formatBDT(delivery)}\nসর্বমোট: ${formatBDT(grandTotal)} (COD)`;
+    waBtn.href = `https://wa.me/8801773355222?text=${encodeURIComponent(waText)}`;
+  }
+
+  modal.style.display = 'flex';
+  e.target.reset();
+  const divSel = document.getElementById('custDiv');
+  if (divSel) divSel.dispatchEvent(new Event('change'));
+  if (typeof updateSummary === 'function') updateSummary();
 });
 
 document.getElementById('closeModal').addEventListener('click', () => {
@@ -428,4 +467,101 @@ if (divSel && distSel) {
     ti++;
     setTimeout(() => { toast.style.display = 'none'; }, 4500);
   }, 16000);
+})();
+
+// ==========================================
+// META PIXEL & BD AD CONVERSION HELPERS
+// ==========================================
+// এখানে আপনার Meta Pixel ID (যেমন '123456789012345') বসালে অটোমেটিক PageView, ViewContent, InitiateCheckout ও Purchase ইভেন্ট ট্র্যাক হবে
+const META_PIXEL_ID = '';
+
+(function initMetaPixel() {
+  if (!META_PIXEL_ID || typeof window.fbq === 'function') return;
+  !(function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!f._fbq) f._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = '2.0';
+    n.queue = [];
+    t = b.createElement(e);
+    t.async = true;
+    t.src = v;
+    s = b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t, s);
+  })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init', META_PIXEL_ID);
+  window.fbq('track', 'PageView');
+})();
+
+function trackMetaEvent(eventName, params = {}) {
+  if (typeof window.fbq === 'function') {
+    window.fbq('track', eventName, params);
+  }
+}
+
+(function initAdConversionPolish() {
+  trackMetaEvent('ViewContent', {
+    content_name: 'T&C Winter Jacket Collection',
+    content_type: 'product_group',
+    value: 2200,
+    currency: 'BDT',
+  });
+
+  // Track InitiateCheckout once when user starts filling order form or clicks submit
+  let checkoutTracked = false;
+  const orderForm = document.getElementById('orderForm');
+  if (orderForm) {
+    orderForm.addEventListener('focusin', () => {
+      if (!checkoutTracked) {
+        checkoutTracked = true;
+        trackMetaEvent('InitiateCheckout', { currency: 'BDT', value: 2200 });
+      }
+    }, { once: true });
+  }
+
+  // Normalize Bangladeshi phone inputs (+880, 880, spaces, dashes, Bengali digits ০-৯)
+  function normalizeBdPhone(raw) {
+    const bnMap = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+    let v = (raw || '').replace(/[০-৯]/g, (d) => bnMap[d]);
+    v = v.replace(/[\s\-()]/g, '');
+    if (v.startsWith('+880')) v = '0' + v.slice(4);
+    else if (v.startsWith('880')) v = '0' + v.slice(3);
+    return v;
+  }
+
+  ['custPhone', 'altPhone'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('blur', () => {
+      const cleaned = normalizeBdPhone(el.value);
+      if (cleaned !== el.value) el.value = cleaned;
+    });
+  });
+
+  if (orderForm) {
+    orderForm.addEventListener('submit', () => {
+      ['custPhone', 'altPhone'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = normalizeBdPhone(el.value);
+      });
+    }, { capture: true });
+  }
+
+  // Reset variant qty cleanly back to 1 White BOSS when order completes
+  const closeModalBtn = document.getElementById('closeModal');
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', () => {
+      document.querySelectorAll('#variantList .variant-item').forEach((row) => {
+        const isWhite = row.dataset.id === 'white';
+        const q = row.querySelector('.qty-val');
+        if (q) q.textContent = isWhite ? '1' : '0';
+        row.classList.toggle('active-var', isWhite);
+      });
+      if (typeof updateSummary === 'function') updateSummary();
+    });
+  }
 })();
