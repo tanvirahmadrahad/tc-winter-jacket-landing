@@ -389,3 +389,30 @@ if (divSel && distSel) {
     window.open(`https://wa.me/8801773355222?text=${encodeURIComponent(msg)}`, '_blank');
   });
 })();
+
+// 1-Tap Call Button & Live Social Proof Order Toast
+(function initExtras() {
+  const callBtn = document.createElement('a');
+  callBtn.href = 'tel:+8801773355222';
+  callBtn.className = 'call-float';
+  callBtn.textContent = '📞 কল করুন';
+  document.body.appendChild(callBtn);
+
+  const toast = document.createElement('div');
+  toast.id = 'tcOrderToast';
+  document.body.appendChild(toast);
+
+  const sampleOrders = [
+    'তানভীর (মিরপুর-১০, ঢাকা) এইমাত্র White BOSS অর্ডার করেছেন',
+    'রাফিউল (উত্তরা, ঢাকা) এইমাত্র ২টি জ্যাকেট কম্বো অর্ডার করেছেন',
+    'সাকিব (ধানমন্ডি, ঢাকা) এইমাত্র Olive Twin অর্ডার করেছেন',
+    'মাহমুদুল (মোহাম্মদপুর, ঢাকা) এইমাত্র Beige Twin অর্ডার করেছেন',
+  ];
+  let ti = 0;
+  setInterval(() => {
+    toast.textContent = '✅ ' + sampleOrders[ti % sampleOrders.length];
+    toast.style.display = 'block';
+    ti++;
+    setTimeout(() => { toast.style.display = 'none'; }, 4500);
+  }, 16000);
+})();
