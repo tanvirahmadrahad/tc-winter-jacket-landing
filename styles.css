@@ -552,20 +552,6 @@ body {
     content: '💬';
     font-size: 21px;
   }
-  .call-float {
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0;
-    bottom: 130px;
-    right: 16px;
-    transition: bottom 0.2s ease;
-  }
-  body.sticky-hidden .call-float { bottom: 72px; }
-  .call-float::before { content: '📞'; font-size: 19px; }
 }
 
 @media (max-width: 600px) {
@@ -745,6 +731,23 @@ body {
   box-shadow: 0 8px 20px rgba(27, 54, 93, 0.35);
 }
 .call-float:hover { background: #122645; }
+
+@media (max-width: 768px) {
+  .call-float {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    bottom: 130px;
+    right: 16px;
+    transition: bottom 0.2s ease;
+  }
+  body.sticky-hidden .call-float { bottom: 72px; }
+  .call-float::before { content: '📞'; font-size: 19px; }
+}
 
 #tcOrderToast {
   position: fixed;
