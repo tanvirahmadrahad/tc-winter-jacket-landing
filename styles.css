@@ -605,27 +605,17 @@ body {
   border: 1px solid #e2ddd3;
 }
 
-/* Auto-Scrolling Reviews Marquee (Contained with Soft Edge Fade) */
+/* Step-by-Step Auto-Carousel Reviews (3 full cards visible, 1 slides at a time) */
 .rev-marquee {
   overflow: hidden;
-  max-width: 1120px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 10px 0 20px;
-  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 .rev-track {
   display: flex;
   gap: 20px;
-  width: max-content;
-  animation: revScroll 38s linear infinite;
-}
-.rev-marquee:hover .rev-track {
-  animation-play-state: paused;
-}
-@keyframes revScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rev-track .review-card {
   width: 340px;

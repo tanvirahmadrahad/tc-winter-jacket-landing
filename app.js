@@ -314,3 +314,25 @@ if (divSel && distSel) {
     if (e.key === 'Escape') lb.style.display = 'none';
   });
 })();
+
+// Step-by-Step Review Auto-Carousel (1 card slides out, 1 card slides in every 3.5s)
+(function initReviewCarousel() {
+  const track = document.querySelector('.rev-track');
+  if (!track) return;
+  const cards = track.querySelectorAll('.review-card');
+  const totalUnique = Math.floor(cards.length / 2) || cards.length;
+  let idx = 0;
+  setInterval(() => {
+    idx++;
+    const step = (cards[0].offsetWidth || 340) + 20;
+    track.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+    track.style.transform = `translateX(-${idx * step}px)`;
+    if (idx >= totalUnique) {
+      setTimeout(() => {
+        track.style.transition = 'none';
+        idx = 0;
+        track.style.transform = 'translateX(0)';
+      }, 560);
+    }
+  }, 3500);
+})();
