@@ -235,18 +235,21 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   };
 
   let orderId = '';
-  try {
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      const result = await res.json();
-      if (result && result.id) orderId = `#${result.id}`;
+  const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  if (isLocalHost) {
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result && result.id) orderId = `#${result.id}`;
+      }
+    } catch (err) {
+      // Fallback to local order confirmation when local API is not running
     }
-  } catch (err) {
-    // Static deployment (Vercel) has no /api/orders backend; continue with local order confirmation + WhatsApp handoff
   }
 
   if (!orderId) {
@@ -552,16 +555,35 @@ function trackMetaEvent(eventName, params = {}) {
   }
 
   // Reset variant qty cleanly back to 1 White BOSS when order completes
+  function resetV1OrderState() {
+    document.querySelectorAll('#variantList .variant-item').forEach((row) => {
+      const isWhite = row.dataset.id === 'white';
+      const q = row.querySelector('.qty-val');
+      if (q) q.textContent = isWhite ? '1' : '0';
+      const sz = row.querySelector('.v-size');
+      if (sz) sz.value = 'L';
+      row.classList.toggle('active-var', isWhite);
+    });
+    if (typeof updateSummary === 'function') updateSummary();
+    const firstSize = document.querySelector('#variantList .v-size');
+    if (firstSize) firstSize.dispatchEvent(new Event('change', { bubbles: true }));
+    const sumList = document.getElementById('sumItemsList');
+    if (sumList) {
+      sumList.innerHTML = '<div><span>White BOSS Jacket (L) × 1</span><strong>৳ 2,200</strong></div>';
+    }
+  }
+
   const closeModalBtn = document.getElementById('closeModal');
   if (closeModalBtn) {
-    closeModalBtn.addEventListener('click', () => {
-      document.querySelectorAll('#variantList .variant-item').forEach((row) => {
-        const isWhite = row.dataset.id === 'white';
-        const q = row.querySelector('.qty-val');
-        if (q) q.textContent = isWhite ? '1' : '0';
-        row.classList.toggle('active-var', isWhite);
-      });
-      if (typeof updateSummary === 'function') updateSummary();
+    closeModalBtn.addEventListener('click', resetV1OrderState);
+  }
+  const confirmModal = document.getElementById('confirmModal');
+  if (confirmModal) {
+    confirmModal.addEventListener('click', (ev) => {
+      if (ev.target === confirmModal) {
+        confirmModal.style.display = 'none';
+        resetV1OrderState();
+      }
     });
   }
 })();

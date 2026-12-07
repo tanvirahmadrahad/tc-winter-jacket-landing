@@ -569,7 +569,10 @@ body {
   text-decoration: line-through;
   margin-left: 6px;
   font-weight: 500;
+  white-space: nowrap;
+  display: inline-block;
 }
+.v-price { white-space: nowrap; }
 .variant-item.active-var {
   border-color: var(--navy);
   background: #f8fafc;
