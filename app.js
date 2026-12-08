@@ -226,6 +226,9 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   if (typeof window.validateV1OrderForm === 'function') {
     if (!window.validateV1OrderForm()) return;
   }
+  if (typeof window.cancelV1IncompleteTimer === 'function') {
+    window.cancelV1IncompleteTimer();
+  }
 
   const discount = totalQty >= 2 ? 200 : 0;
   const delivery = parseInt(document.querySelector('input[name="delivery"]:checked').value, 10);
@@ -249,6 +252,10 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   const payload = {
     customer_name: document.getElementById('custName').value.trim(),
     phone,
+    alt_phone: altPhone,
+    district: distVal,
+    shipping_address: `${streetVal}, ${thanaVal}, ${distVal}, ${divVal}`,
+    note: noteVal,
     address: fullAddress,
     size: sizeLabel,
     items,
@@ -260,26 +267,45 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   };
 
   let orderId = '';
-  const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  if (isLocalHost) {
-    try {
-      const res = await fetch('/api/orders', {
+  const submitBtn = document.getElementById('placeOrderBtn');
+  const origBtnText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'অর্ডার জমা হচ্ছে...';
+  }
+
+  try {
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const isMainDomain = window.location.hostname.includes('trendandcomfort.com');
+    const endpoint = isMainDomain ? 'submit-order.php' : (isLocalHost ? '/api/orders' : '');
+
+    if (endpoint) {
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
       });
       if (res.ok) {
         const result = await res.json();
-        if (result && result.id) orderId = `#${result.id}`;
+        if (result && (result.invoice_id || result.id)) {
+          orderId = `#${result.invoice_id || result.id}`;
+        }
       }
-    } catch (err) {
-      // Fallback to local order confirmation when local API is not running
+    }
+  } catch (err) {
+    // Graceful fallback if network hiccups; confirmation + WhatsApp handoff stays intact
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origBtnText;
     }
   }
 
   if (!orderId) {
     orderId = `#TC-${Math.floor(100000 + Math.random() * 900000)}`;
   }
+
+  window.v1LastIncompleteKey = '';
 
   trackMetaEvent('Purchase', {
     value: grandTotal,
@@ -530,6 +556,30 @@ if (divSel && distSel) {
       noteVal ? `নোট: ${noteVal}` : '',
     ].filter(Boolean).join('\n');
     trackMetaEvent('InitiateCheckout', { currency: 'BDT', value: grandTotal, num_items: totalQty });
+    if (window.location.hostname.includes('trendandcomfort.com')) {
+      if (typeof window.cancelV1IncompleteTimer === 'function') window.cancelV1IncompleteTimer();
+      const waItems = [];
+      document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+        const q = parseInt(item.querySelector('.qty-val').textContent, 10);
+        if (q > 0) waItems.push({ id: item.dataset.id, name: item.querySelector('.v-name').textContent, size: item.querySelector('.v-size')?.value || 'L', qty: q, price: parseInt(item.dataset.price, 10) });
+      });
+      fetch('submit-order.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          customer_name: name,
+          phone,
+          alt_phone: altPhone,
+          district: distVal,
+          shipping_address: `${addr}, ${thanaVal}, ${distVal}, ${divVal}`,
+          note: noteVal,
+          address: `${addr}, ${thanaVal}, ${distVal}, ${divVal}`,
+          items: waItems,
+          delivery: delVal,
+        }),
+      }).catch(() => {});
+    }
     window.open(`https://wa.me/8801773355222?text=${encodeURIComponent(msg)}`, '_blank');
   });
 })();
@@ -758,8 +808,60 @@ function trackMetaEvent(eventName, params = {}) {
   nameEl?.addEventListener('blur', () => validateTextField('custName', 'errCustName', 2, 'অনুগ্রহ করে আপনার নাম লিখুন', 'blur'));
   nameEl?.addEventListener('input', () => validateTextField('custName', 'errCustName', 2, 'অনুগ্রহ করে আপনার নাম লিখুন', 'input'));
 
-  phoneEl?.addEventListener('input', () => validateBdPhoneInput('custPhone', 'errCustPhone', true, 'input'));
-  phoneEl?.addEventListener('blur', () => validateBdPhoneInput('custPhone', 'errCustPhone', true, 'blur'));
+  phoneEl?.addEventListener('input', () => {
+    validateBdPhoneInput('custPhone', 'errCustPhone', true, 'input');
+    scheduleIncompleteCapture();
+  });
+  phoneEl?.addEventListener('blur', () => {
+    validateBdPhoneInput('custPhone', 'errCustPhone', true, 'blur');
+    scheduleIncompleteCapture();
+  });
+  nameEl?.addEventListener('blur', scheduleIncompleteCapture);
+  addrEl?.addEventListener('blur', scheduleIncompleteCapture);
+
+  let incompleteTimer = null;
+  window.cancelV1IncompleteTimer = function () {
+    clearTimeout(incompleteTimer);
+  };
+  function scheduleIncompleteCapture() {
+    if (!window.location.hostname.includes('trendandcomfort.com')) return;
+    clearTimeout(incompleteTimer);
+    incompleteTimer = setTimeout(() => {
+      const rawPhone = phoneEl ? normalizeBdPhone(phoneEl.value) : '';
+      if (!/^01[3-9]\d{8}$/.test(rawPhone)) return;
+      const items = [];
+      let delVal = parseInt(document.querySelector('input[name="delivery"]:checked')?.value || '70', 10);
+      document.querySelectorAll('#variantList .variant-item').forEach((item) => {
+        const qty = parseInt(item.querySelector('.qty-val')?.textContent || '0', 10);
+        if (qty > 0) {
+          items.push({
+            id: item.dataset.id,
+            size: item.querySelector('.v-size')?.value || 'L',
+            qty,
+          });
+        }
+      });
+      if (!items.length) return;
+      const custName = nameEl ? nameEl.value.trim() : '';
+      const custAddr = [addrEl?.value?.trim(), thanaEl?.value?.trim(), document.getElementById('custDistrict')?.value, document.getElementById('custDivision')?.value].filter(Boolean).join(', ');
+      const dedupKey = `${rawPhone}|${custName}|${custAddr}|${delVal}|${JSON.stringify(items)}`;
+      if (window.v1LastIncompleteKey === dedupKey) return;
+      window.v1LastIncompleteKey = dedupKey;
+      fetch('submit-order.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          action: 'incomplete',
+          customer_name: custName,
+          phone: rawPhone,
+          address: custAddr,
+          delivery: delVal,
+          items,
+        }),
+      }).catch(() => {});
+    }, 1100);
+  }
 
   altEl?.addEventListener('input', () => validateBdPhoneInput('custAltPhone', 'errCustAlt', false, 'input'));
   altEl?.addEventListener('blur', () => validateBdPhoneInput('custAltPhone', 'errCustAlt', false, 'blur'));
